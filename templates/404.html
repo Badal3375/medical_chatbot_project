@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <div class="display-1 fw-bold text-mc">404</div>
+  <h1 class="h3">We could not find that page</h1>
+  <p class="text-body-secondary">The link may be broken, or the conversation may have been deleted.</p>
+  <a class="btn btn-mc" href="{% url 'core:home' %}">Back to home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block auth_icon %}bi-person-plus{% endblock %}
+{% block auth_heading %}Create your account{% endblock %}
+{% block auth_sub %}Save your conversations and choose your language.{% endblock %}
+{% block auth_body %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "partials/form_errors.html" %}
+  <div class="row">
+    <div class="col-sm-6">{% include "partials/field.html" with field=form.first_name %}</div>
+    <div class="col-sm-6">{% include "partials/field.html" with field=form.last_name %}</div>
+  </div>
+  {% include "partials/field.html" with field=form.username %}
+  {% include "partials/field.html" with field=form.email %}
+  {% include "partials/field.html" with field=form.preferred_language %}
+  {% include "partials/field.html" with field=form.password1 %}
+  {% include "partials/field.html" with field=form.password2 %}
+  <p class="small text-body-secondary">By creating an account you confirm you have read the
+    <a href="{% url 'core:disclaimer' %}" target="_blank">medical disclaimer</a>.</p>
+  <button class="btn btn-mc w-100 py-2" type="submit">Create account</button>
+</form>
+{% endblock %}
+{% block auth_after %}
+<p class="text-center mt-3 text-body-secondary">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Conversation history{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div><h1 class="h3 mb-1">Conversation history</h1><p class="text-body-secondary mb-0">Search, export or delete past chats.</p></div>
+  <a class="btn btn-mc" href="{% url 'chatbot:new' %}"><i class="bi bi-plus-lg me-1"></i>New chat</a>
+</div>
+<form method="get" class="mb-4" role="search">
+  <div class="input-group">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search titles and messages" aria-label="Search conversations">
+    <button class="btn btn-outline-mc" type="submit">Search</button>
+  </div>
+</form>
+<div class="card border-0 shadow-sm"><div class="card-body p-2 p-md-3">
+  {% for c in page %}
+  <div class="conv-row conv-row-actions" data-id="{{ c.id }}">
+    <a class="conv-row-link" href="{{ c.get_absolute_url }}">
+      <span class="conv-row-icon"><i class="bi bi-chat-left-text"></i></span>
+      <span class="conv-row-main">
+        <span class="conv-row-title">{{ c.title }}</span>
+        <span class="conv-row-meta">{{ c.num_messages }} message{{ c.num_messages|pluralize }} · updated {{ c.updated_at|date:"j M Y, H:i" }}</span>
+      </span>
+    </a>
+    <div class="dropdown">
+      <button class="btn btn-icon" data-bs-toggle="dropdown" aria-label="Actions for {{ c.title }}"><i class="bi bi-three-dots-vertical"></i></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="{% url 'conversations:export' c.id %}?format=txt"><i class="bi bi-filetype-txt me-2"></i>Export .txt</a></li>
+        <li><a class="dropdown-item" href="{% url 'conversations:export' c.id %}?format=md"><i class="bi bi-markdown me-2"></i>Export .md</a></li>
+        <li><a class="dropdown-item" href="{% url 'conversations:export' c.id %}?format=json"><i class="bi bi-filetype-json me-2"></i>Export .json</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><button class="dropdown-item js-rename" data-id="{{ c.id }}" data-title="{{ c.title }}"><i class="bi bi-pencil me-2"></i>Rename</button></li>
+        <li><button class="dropdown-item text-danger js-delete" data-id="{{ c.id }}" data-title="{{ c.title }}"><i class="bi bi-trash me-2"></i>Delete</button></li>
+      </ul>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state py-5">
+    <i class="bi bi-chat-heart"></i>
+    <p class="mb-3">{% if query %}No conversations match “{{ query }}”.{% else %}You have no conversations yet.{% endif %}</p>
+    <a class="btn btn-mc btn-sm" href="{% url 'chatbot:new' %}">Start chatting</a>
+  </div>
+  {% endfor %}
+</div></div>
+
+{% if page.has_other_pages %}
+<nav class="mt-4" aria-label="Pagination"><ul class="pagination justify-content-center">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+
+<div class="modal fade" id="renameModal" tabindex="-1" aria-labelledby="renameLabel" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="renameForm">
+  <div class="modal-header"><h2 class="modal-title h5" id="renameLabel">Rename conversation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><input class="form-control" id="renameInput" maxlength="200" required aria-label="Conversation title"></div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-mc">Save</button></div>
+</form></div></div>
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteLabel" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="deleteLabel">Delete conversation?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body">“<span id="deleteTitle"></span>” and all its messages will be permanently deleted.</div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="deleteConfirm">Delete</button></div>
+</div></div></div>
+{% endblock %}
+{% block extra_js %}
+{% load static %}
+<script src="{% static 'js/history.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Emergency help{% endblock %}
+{% block fab %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="emergency-hero mb-4">
+    <h1 class="h2 mb-2"><i class="bi bi-telephone-fill me-2"></i>If this is an emergency, call now</h1>
+    <p class="mb-0">Do not wait for an online answer. Call your local emergency number or go to the nearest emergency department.</p>
+  </div>
+  <div class="card border-0 shadow-sm mb-4"><ul class="list-group list-group-flush">
+    {% for e in EMERGENCY_NUMBERS %}
+    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+      <span><strong>{{ e.region }}</strong><br><small class="text-body-secondary">{{ e.note }}</small></span>
+      <a class="btn btn-danger btn-lg" href="tel:{{ e.number }}">{{ e.number }}</a>
+    </li>
+    {% endfor %}
+  </ul></div>
+  <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+    <h2 class="h5">Emotional crisis or thoughts of self-harm</h2>
+    <p class="mb-2">You are not alone. Contact emergency services or a crisis line, and stay with someone you trust.</p>
+    <ul class="mb-0">
+      <li>India: Tele-MANAS <strong>14416</strong></li>
+      <li>US and Canada: call or text <strong>988</strong></li>
+      <li>UK and Ireland: Samaritans <strong>116 123</strong></li>
+    </ul>
+  </div></div>
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <h2 class="h5">Warning signs that need urgent care</h2>
+    <div class="row">
+      <div class="col-md-6"><ul>
+        <li>Chest pain or pressure</li><li>Trouble breathing</li><li>Sudden weakness, face drooping or slurred speech</li>
+      </ul></div>
+      <div class="col-md-6"><ul>
+        <li>Severe bleeding that does not stop</li><li>Fainting or confusion</li><li>Severe allergic reaction or swelling of face and throat</li>
+      </ul></div>
+    </div>
+  </div></div>
+</div></div>
+{% endblock %}

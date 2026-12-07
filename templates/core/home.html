@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Multilingual health assistant{% endblock %}
+{% block main %}
+<section class="hero">
+  <svg class="hero-ecg" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+    <path class="ecg-path" d="M0 90 H220 l30 -10 l22 10 H400 l18 -70 l26 130 l22 -60 H560 l24 -22 l24 22 H800 l18 -70 l26 130 l22 -60 H1200"/>
+  </svg>
+  <div class="container-xl hero-inner">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <p class="hero-kicker">Health answers in the language you think in</p>
+        <h1 class="hero-title">Ask about your health in English, हिन्दी, Español, Français, العربية and more.</h1>
+        <p class="hero-lead">MediCare AI explains symptoms, medicines, nutrition and wellbeing in plain language, flags
+          warning signs, and tells you when it is time to see a professional. It detects the language you write in and
+          replies in kind.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if user.is_authenticated %}
+          <a class="btn btn-mc btn-lg" href="{% url 'chatbot:new' %}"><i class="bi bi-chat-heart me-2"></i>Start a conversation</a>
+          <a class="btn btn-outline-mc btn-lg" href="{% url 'core:dashboard' %}">Open dashboard</a>
+          {% else %}
+          <a class="btn btn-mc btn-lg" href="{% url 'accounts:register' %}">Create a free account</a>
+          <a class="btn btn-outline-mc btn-lg" href="{% url 'accounts:login' %}">Log in</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-chat" aria-hidden="true">
+          <div class="hc-bubble hc-user" dir="auto">मुझे तीन दिन से बुखार है, क्या करूँ?</div>
+          <div class="hc-bubble hc-bot" dir="auto">आराम करें, खूब पानी पिएँ और तापमान नोट करें। <strong>तेज़ बुखार, साँस लेने में तकलीफ या 3 दिन से अधिक रहने</strong> पर डॉक्टर को दिखाएँ।</div>
+          <div class="hc-bubble hc-user" dir="auto">¿Puedo tomar paracetamol?</div>
+          <div class="hc-bubble hc-bot" dir="auto">En general sí, siguiendo la dosis de la etiqueta. Consulte a un farmacéutico si tiene enfermedad hepática o toma otros medicamentos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container-xl py-5">
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3"><div class="feature"><i class="bi bi-translate"></i><h2>20 languages</h2><p>Automatic detection, or pick a language per conversation.</p></div></div>
+    <div class="col-md-6 col-lg-3"><div class="feature"><i class="bi bi-exclamation-triangle"></i><h2>Emergency-aware</h2><p>Chest pain, breathing trouble or crisis? You see urgent guidance first.</p></div></div>
+    <div class="col-md-6 col-lg-3"><div class="feature"><i class="bi bi-clock-history"></i><h2>Saved history</h2><p>Rename, search, export and delete your conversations any time.</p></div></div>
+    <div class="col-md-6 col-lg-3"><div class="feature"><i class="bi bi-lock"></i><h2>Private by design</h2><p>Chats are visible only to your account.</p></div></div>
+  </div>
+  <div class="mt-5">
+    <h2 class="h5 mb-3">Try asking</h2>
+    <div class="d-flex flex-wrap gap-2">
+      {% for q in suggestions %}
+      <a class="chip" href="{% if user.is_authenticated %}{% url 'chatbot:new' %}?q={{ q|urlencode }}{% else %}{% url 'accounts:register' %}{% endif %}">{{ q }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

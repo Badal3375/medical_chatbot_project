@@ -1,0 +1,120 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="description" content="MediCare AI: multilingual health information assistant powered by Google Gemini.">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %} · {{ SITE_NAME }}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var auth = {{ user.is_authenticated|yesno:"true,false" }};
+        var pref = auth ? '{{ THEME_PREF }}' : (localStorage.getItem('mc-theme') || 'system');
+        var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+      data-preferences-url="{% url 'api:preferences' %}">
+  <a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
+
+  <nav class="navbar navbar-expand-lg mc-navbar sticky-top" aria-label="Main navigation">
+    <div class="container-xl">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+        <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+        <span class="brand-name">MediCare<span class="brand-ai"> AI</span></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+              aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:dashboard' %}"><i class="bi bi-grid-1x2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'chatbot:new' %}"><i class="bi bi-chat-heart me-1"></i>Chat</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'conversations:history' %}"><i class="bi bi-clock-history me-1"></i>History</a></li>
+          {% endif %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:disclaimer' %}"><i class="bi bi-shield-check me-1"></i>Disclaimer</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-icon" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <i class="bi bi-moon-stars-fill theme-icon-light"></i><i class="bi bi-sun-fill theme-icon-dark"></i>
+          </button>
+          {% if user.is_authenticated %}
+          <div class="dropdown">
+            <button class="btn btn-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="avatar-sm">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+              <span class="d-none d-md-inline">{{ user.first_name|default:user.username }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}"><i class="bi bi-key me-2"></i>Change password</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+                  <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Log out</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+          {% else %}
+          <a class="btn btn-link nav-login" href="{% url 'accounts:login' %}">Log in</a>
+          <a class="btn btn-mc" href="{% url 'accounts:register' %}">Create account</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  {% if messages %}
+  <div class="container-xl pt-3" id="flash">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main id="main">
+    {% block main %}<div class="container-xl py-4 py-lg-5">{% block content %}{% endblock %}</div>{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="mc-footer mt-5">
+    <div class="container-xl py-4 d-flex flex-column flex-md-row gap-3 justify-content-between">
+      <p class="mb-0 small footer-note">
+        <i class="bi bi-info-circle me-1"></i>
+        MediCare AI shares general health information only. It is not a doctor and cannot diagnose or treat.
+        In an emergency call your local emergency number.
+      </p>
+      <p class="mb-0 small">
+        <a href="{% url 'core:disclaimer' %}">Medical disclaimer</a> ·
+        <a href="{% url 'core:emergency' %}">Emergency help</a>
+      </p>
+    </div>
+  </footer>
+  {% endblock %}
+
+  {% block fab %}
+  <a class="emergency-fab" href="{% url 'core:emergency' %}" aria-label="Emergency guidance">
+    <i class="bi bi-telephone-fill"></i><span>Emergency</span>
+  </a>
+  {% endblock %}
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" style="z-index:1100"></div>
+
+  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

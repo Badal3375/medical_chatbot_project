@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if conversation %}{{ conversation.title }}{% else %}New chat{% endif %}{% endblock %}
+{% block body_class %}chat-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/chat.css' %}">{% endblock %}
+{% block footer %}{% endblock %}
+{% block fab %}{% endblock %}
+{% block main %}
+<div class="chat-shell" id="chat-app" data-api-base="/api/v1">
+  <aside class="chat-sidebar offcanvas-lg offcanvas-start" id="sidebar" tabindex="-1" aria-labelledby="sidebarLabel">
+    <div class="offcanvas-header d-lg-none">
+      <h2 class="offcanvas-title h6" id="sidebarLabel">Conversations</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
+    </div>
+    <div class="sidebar-top">
+      <button class="btn btn-mc w-100" id="new-chat" type="button"><i class="bi bi-plus-lg me-1"></i>New chat</button>
+      <div class="position-relative mt-2">
+        <i class="bi bi-search sidebar-search-icon"></i>
+        <input class="form-control form-control-sm" id="conv-search" type="search" placeholder="Search chats" aria-label="Search chats">
+      </div>
+    </div>
+    <nav class="conv-list" id="conv-list" aria-label="Conversations"></nav>
+    <div class="sidebar-bottom"><a href="{% url 'conversations:history' %}"><i class="bi bi-clock-history me-1"></i>All history</a></div>
+  </aside>
+
+  <section class="chat-main" aria-label="Chat">
+    <header class="chat-header">
+      <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open conversations"><i class="bi bi-layout-sidebar"></i></button>
+      <h1 class="chat-title" id="chat-title">New chat</h1>
+      <div class="chat-tools">
+        <label class="visually-hidden" for="lang-select">Reply language</label>
+        <div class="lang-picker"><i class="bi bi-translate"></i>
+          <select class="form-select form-select-sm" id="lang-select"></select>
+        </div>
+        <div class="dropdown">
+          <button class="btn btn-icon" id="chat-menu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Chat options" disabled><i class="bi bi-three-dots-vertical"></i></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><button class="dropdown-item" id="act-rename"><i class="bi bi-pencil me-2"></i>Rename</button></li>
+            <li><a class="dropdown-item" id="act-export-txt" href="#"><i class="bi bi-filetype-txt me-2"></i>Export .txt</a></li>
+            <li><a class="dropdown-item" id="act-export-md" href="#"><i class="bi bi-markdown me-2"></i>Export .md</a></li>
+            <li><a class="dropdown-item" id="act-export-json" href="#"><i class="bi bi-filetype-json me-2"></i>Export .json</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button class="dropdown-item text-danger" id="act-delete"><i class="bi bi-trash me-2"></i>Delete</button></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="chat-messages" id="messages" aria-live="polite" aria-label="Messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-mark"><i class="bi bi-heart-pulse-fill"></i></div>
+        <h2>How can I help with your health today?</h2>
+        <p>Ask in any supported language. I will reply in the same one unless you choose another above.</p>
+        <div class="suggest-grid" id="suggest-grid"></div>
+        <div class="disclaimer-strip mt-4" role="note"><i class="bi bi-shield-exclamation"></i>
+          <span>I share general information only, not medical advice. In an emergency call your local emergency number (India 112 · US 911 · UK 999).</span></div>
+      </div>
+    </div>
+
+    <div class="chat-composer">
+      <div class="alert alert-danger py-2 px-3 mb-2 d-none" id="composer-error" role="alert"></div>
+      <form id="composer" class="composer-box" autocomplete="off">
+        <label class="visually-hidden" for="input">Your message</label>
+        <textarea id="input" rows="1" dir="auto" placeholder="Describe your symptoms or ask a health question…" maxlength="{{ initial.max_length }}"></textarea>
+        <button class="btn btn-send" id="send" type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
+      </form>
+      <div class="composer-foot"><span>Enter to send · Shift+Enter for a new line</span><span id="counter"></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal fade" id="renameModal" tabindex="-1" aria-labelledby="renameLabel" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="renameForm">
+  <div class="modal-header"><h2 class="modal-title h5" id="renameLabel">Rename conversation</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><input class="form-control" id="renameInput" maxlength="200" required aria-label="Conversation title"></div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-mc">Save</button></div>
+</form></div></div>
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteLabel" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="deleteLabel">Delete conversation?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body">“<span id="deleteTitle"></span>” and all its messages will be permanently deleted.</div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="deleteConfirm">Delete</button></div>
+</div></div></div>
+<div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackLabel" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="feedbackForm">
+  <div class="modal-header"><h2 class="modal-title h5" id="feedbackLabel">What went wrong?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><textarea class="form-control" id="feedbackComment" rows="3" maxlength="1000" placeholder="Optional: tell us what was unhelpful or inaccurate" aria-label="Feedback comment"></textarea></div>
+  <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-mc">Send feedback</button></div>
+</form></div></div>
+
+{{ initial|json_script:"initial-data" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

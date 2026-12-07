@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="row g-4 justify-content-center">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm text-center h-100">
+      <div class="card-body p-4">
+        <div class="avatar-lg mx-auto mb-3">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+        <h1 class="h4 mb-0">{{ user.get_full_name|default:user.username }}</h1>
+        <p class="text-body-secondary mb-3">@{{ user.username }}</p>
+        <p class="small text-body-secondary mb-1">Member since {{ user.date_joined|date:"j M Y" }}</p>
+        <div class="d-grid gap-2 mt-4">
+          <a class="btn btn-outline-mc" href="{% url 'accounts:password_change' %}"><i class="bi bi-key me-1"></i>Change password</a>
+          <a class="btn btn-outline-mc" href="{% url 'conversations:history' %}"><i class="bi bi-clock-history me-1"></i>Conversation history</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <form method="post" class="card border-0 shadow-sm" novalidate>
+      {% csrf_token %}
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">Account</h2>
+        {% include "partials/form_errors.html" with form=user_form %}
+        <div class="row">
+          <div class="col-sm-6">{% include "partials/field.html" with field=user_form.first_name %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=user_form.last_name %}</div>
+        </div>
+        {% include "partials/field.html" with field=user_form.email %}
+        <hr class="my-4">
+        <h2 class="h5 mb-3">Preferences</h2>
+        <div class="row">
+          <div class="col-sm-6">{% include "partials/field.html" with field=profile_form.preferred_language %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=profile_form.theme %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=profile_form.date_of_birth %}</div>
+          <div class="col-sm-6">{% include "partials/field.html" with field=profile_form.country %}</div>
+        </div>
+        {% include "partials/field.html" with field=profile_form.bio %}
+        <button class="btn btn-mc px-4" type="submit">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

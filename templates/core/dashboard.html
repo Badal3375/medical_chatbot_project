@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Hello, {{ user.first_name|default:user.username }}</h1>
+    <p class="text-body-secondary mb-0">Here is what you have been asking about lately.</p>
+  </div>
+  <a class="btn btn-mc" href="{% url 'chatbot:new' %}"><i class="bi bi-plus-lg me-1"></i>New chat</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="stat"><span class="stat-num">{{ total_chats }}</span><span class="stat-label">Conversations</span></div></div>
+  <div class="col-6 col-lg-3"><div class="stat"><span class="stat-num">{{ total_questions }}</span><span class="stat-label">Questions asked</span></div></div>
+  <div class="col-12 col-lg-6">
+    <div class="stat stat-lang">
+      <div>
+        <span class="stat-label">Default language</span>
+        <span class="stat-hint">Used when auto-detect is unsure. Currently {{ preferred_language_name }}.</span>
+      </div>
+      <select class="form-select w-auto" id="pref-lang" aria-label="Preferred language">
+        {% for code, label in language_choices %}<option value="{{ code }}" {% if code == preferred_language %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 mb-0">Recent conversations</h2>
+          <a href="{% url 'conversations:history' %}" class="small">View all</a>
+        </div>
+        {% for c in recent %}
+        <a class="conv-row" href="{{ c.get_absolute_url }}">
+          <span class="conv-row-icon"><i class="bi bi-chat-left-text"></i></span>
+          <span class="conv-row-main">
+            <span class="conv-row-title">{{ c.title }}</span>
+            <span class="conv-row-meta">{{ c.num_messages }} message{{ c.num_messages|pluralize }} · {{ c.updated_at|timesince }} ago</span>
+          </span>
+          <i class="bi bi-chevron-right text-body-tertiary"></i>
+        </a>
+        {% empty %}
+        <div class="empty-state">
+          <i class="bi bi-chat-heart"></i>
+          <p class="mb-3">No conversations yet. Ask your first health question.</p>
+          <a class="btn btn-mc btn-sm" href="{% url 'chatbot:new' %}">Start chatting</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">Suggested questions</h2>
+        <div class="d-grid gap-2">
+          {% for q in suggestions %}
+          <a class="suggest-link" href="{% url 'chatbot:new' %}?q={{ q|urlencode }}" dir="auto">{{ q }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm emergency-card">
+      <div class="card-body p-4">
+        <h2 class="h6 mb-2"><i class="bi bi-telephone-fill me-2"></i>In an emergency</h2>
+        <p class="small mb-3">Do not wait for an online answer. Call your local emergency number.</p>
+        <a class="btn btn-sm btn-light" href="{% url 'core:emergency' %}">See emergency numbers</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
